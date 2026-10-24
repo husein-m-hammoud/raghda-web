@@ -154,7 +154,8 @@
         "Done": "Done",
         "DirectRecharge": "Direct Recharge",
         "Email": "Email",
-        "DownloadAPK": "Download APK"
+        "DownloadAPK": "Download APK",
+        "copyAll": "Copy all"
     },
     "ar": {
         "Yes": "نعم",
@@ -311,6 +312,7 @@
         "Done": "تم",
         "DirectRecharge": "شحن مباشرة",
         "Email": "البريد الإلكتروني",
-        "DownloadAPK": "تحميل APK"
+        "DownloadAPK": "تحميل APK",
+        "copyAll": "نسخ الكل"
     }
 }
