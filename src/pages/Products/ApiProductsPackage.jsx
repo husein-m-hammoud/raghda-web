@@ -8,6 +8,7 @@ import {
   TitleTwo,
   Requirements,
   UnavvailablePopup,
+  PriceChangedPopup,
 } from "../../components";
 import { fileUrl, useFETCH, usePOST } from "../../Tools/APIs";
 import { CiSearch } from "react-icons/ci";
@@ -44,6 +45,7 @@ const ApiProductsPackage = () => {
     "product_id",
     "product_reference",
     "player_number",
+    "shown_unit_price",
   ];
 
   const {
@@ -54,6 +56,8 @@ const ApiProductsPackage = () => {
     error,
     setError,
     setFormData,
+    priceChange,
+    setPriceChange,
   } = usePOST({ package_id: id });
   const {
     handleSubmit: handleSubmitPlayer,
@@ -166,6 +170,11 @@ const ApiProductsPackage = () => {
       qty: dataAll?.minimum_qut,
       product_id: dataAll?.id,
       product_reference: dataAll?.product_reference,
+      // The exact unit price this page is about to show, echoed back on submit
+      // so the backend can tell whether it moved in the meantime. Sent raw,
+      // NOT the rounded number on screen -- it is compared, never charged.
+      shown_unit_price:
+        profile?.type === "COMPANY" ? dataAll?.company_price : dataAll?.user_price,
     });
   }, [dataAll]);
 
@@ -221,10 +230,28 @@ const ApiProductsPackage = () => {
 
     return result;
   }
+  // Re-sending the order with the NEW price is what makes the backend accept
+  // it, so the confirmed price is passed straight to handleSubmit rather than
+  // through setFormData -- which this hook would read one render stale.
+  const confirmNewPrice = () => {
+    const confirmed = priceChange?.new_unit_price;
+    setPriceChange(null);
+    setFormData({ ...formData, shown_unit_price: confirmed });
+    handleSubmit(`automated/get/packages`, "/Orders", null, null, {
+      shown_unit_price: confirmed,
+    });
+  };
+
   return (
     <div className="py-4 mt-4 font-semibold">
       {isLoading ? <Loading /> : ""}
       {isLoad ? <Loading /> : ""}
+      <PriceChangedPopup
+        change={priceChange}
+        loading={loading}
+        onConfirm={confirmNewPrice}
+        onCancel={() => setPriceChange(null)}
+      />
       <TitleTwo title={dataAll?.name} />
       <Container>
         <div className="flex justify-center gap-6 max-sm:flex-wrap">

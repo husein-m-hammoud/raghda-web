@@ -15,6 +15,7 @@ export { default as CopyableText } from "./ApiProducts/CopyableText";
 export { default as CopyAllCodes } from "./ApiProducts/CopyAllCodes";
 export { default as Back } from "./Buttons/Back";
 export { default as UnavvailablePopup } from "./ApiProducts/UnavvailablePopup";
+export { default as PriceChangedPopup } from "./ApiProducts/PriceChangedPopup";
 export { default as TokenModal} from "./PopUp/TokenModal";
 
 export { default as Requirements } from "./ApiProducts/Requirements";
