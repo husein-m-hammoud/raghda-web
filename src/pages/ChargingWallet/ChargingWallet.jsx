@@ -53,6 +53,17 @@ const ChargingWallet = () => {
   );
   const dataAll = data?.data?.data;
 
+  // Whish is charged automatically off the payment notification only while the
+  // admin switch (site_info whish_auto_deposit, dashboard -> Payment) is on.
+  // This page used to assume it always was: the note instruction showed and the
+  // value/receipt/Send rendered for OMT only, so switching auto-deposit off left
+  // a Whish customer with no way to claim a deposit at all. With it off we fall
+  // back to the ordinary manual request, which an admin approves.
+  const whishAutoDeposit =
+    active === "WHISH_MONEY" && !!dataAll?.whish_auto_deposit;
+  const showManualForm =
+    active === "OMT_PAY" || (active === "WHISH_MONEY" && !whishAutoDeposit);
+
   const handleSubmitMain = (e) => {
     e.preventDefault();
     handleSubmit(
@@ -155,7 +166,7 @@ const ChargingWallet = () => {
                         copied={copied.wish}
                         onCopy={() => handleCopy("wish")}
                       />
-                      {whishNote && (
+                      {whishAutoDeposit && whishNote && (
                         <div className="mt-6 space-y-2">
                           <label>{content.WhishNoteTitle}</label>
                           <CopyBox
@@ -177,10 +188,11 @@ const ChargingWallet = () => {
                     </>
                   )}
 
-                  {/* Manual fields only for OMT. Whish is auto-created from the
-                      payment notification, so the customer just follows the note
-                      instructions above — no value / photo / send. */}
-                  {active === "OMT_PAY" && (
+                  {/* While Whish is charged automatically the customer just
+                      follows the note instructions above — no value / photo /
+                      send, so there is nothing for an admin to approve a second
+                      time on top of the automatic credit. */}
+                  {showManualForm && (
                     <>
                       <div>
                         <label>{content.TheValue}</label>
@@ -201,7 +213,10 @@ const ChargingWallet = () => {
                             number={
                               formData?.value -
                                 formData?.value *
-                                  (+dataAll?.omt_pay_tax_percentage / 100) || 0
+                                  ((active === "OMT_PAY"
+                                    ? +dataAll?.omt_pay_tax_percentage
+                                    : +dataAll?.whish_money_tax_percentage) /
+                                    100) || 0
                             }
                           />
                         </div>
@@ -229,7 +244,7 @@ const ChargingWallet = () => {
 
               {active === "PROMO_CODE" ? (
                 <Code />
-              ) : active === "OMT_PAY" ? (
+              ) : showManualForm ? (
                 <button
                   disabled={loading}
                   onClick={handleSubmitMain}
