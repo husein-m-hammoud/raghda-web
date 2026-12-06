@@ -85,6 +85,10 @@ export const usePOST = (initialState) => {
     const [images, setImages] = useState({});
     const [checkArray, setCheckArray] = useState({});
     const [dataPlayer, setDataPlayer] = useState();
+    // Set when the backend refuses an order because the price moved while the
+    // customer was on the page (409 + error_code PRICE_CHANGED). Holds the old
+    // and new price/total so the page can ask them to confirm the new one.
+    const [priceChange, setPriceChange] = useState(null);
 
     const naviget = useNavigate();
     //=====================================================> function change   data all
@@ -138,14 +142,21 @@ export const usePOST = (initialState) => {
     };
     const { setShowPopUp, setTest } = useContextTranslate();
     //=====================================================> post data
-    const handleSubmit = async(url, route, noRoute, reload) => {
+    const handleSubmit = async(url, route, noRoute, reload, overrides) => {
         setLoading(true);
         setError("");
+        setPriceChange(null);
         if (url === `change-currency`) {
             setTest("test2");
         }
         const formDataToSend = new FormData();
-        for (const [key, value] of Object.entries(formData)) {
+        // `overrides` wins over formData. handleSubmit reads formData from the
+        // render it was called in, so a caller that does setFormData(...) then
+        // handleSubmit(...) back to back sends the PRE-update payload -- the
+        // trap the PIN pages work around with a useEffect. Passing the value
+        // here instead avoids the round trip entirely.
+        const payload = {...formData, ...(overrides || {}) };
+        for (const [key, value] of Object.entries(payload)) {
             if (
                 (value || +value === 0) &&
                 value !== "null" &&
@@ -215,7 +226,18 @@ export const usePOST = (initialState) => {
             })
 
         .catch((e) => {
-            setError(e.response?.data.message);
+            // The price moved under the customer. Hand the page the numbers so
+            // it can show "changed from X to Y, confirm?" rather than a bare
+            // error string.
+            if (
+                e.response?.status === 409 &&
+                e.response?.data?.error_code === "PRICE_CHANGED" &&
+                e.response?.data?.price_changed
+            ) {
+                setPriceChange(e.response.data.price_changed);
+            } else {
+                setError(e.response?.data.message);
+            }
             setLoading(false);
             setDataPlayer(e);
         });
@@ -239,6 +261,8 @@ export const usePOST = (initialState) => {
         handleChangeArrayImages,
         handleSubmit,
         dataPlayer,
+        priceChange,
+        setPriceChange,
     };
 };
 export const logout = (url) => {
