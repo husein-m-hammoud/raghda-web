@@ -5,8 +5,11 @@ import { baseUrl } from "../../Tools/APIs";
 import { IoMdSync } from "react-icons/io";
 
 function generateToken() {
-  const random = Math.random().toString(36).substring(2, 15);
-  const token = `5206|${random + Date.now().toString(36)}`;
+  // Cryptographically random (Math.random is predictable).
+  const bytes = new Uint8Array(32);
+  window.crypto.getRandomValues(bytes);
+  const random = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  const token = `5206|${random}`;
   return token;
 }
 

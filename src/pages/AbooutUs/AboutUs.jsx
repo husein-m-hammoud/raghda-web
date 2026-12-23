@@ -1,6 +1,5 @@
 import { Container, Title } from "../../components/index";
 import { useContextTranslate } from "../../Context/ContextAPI";
-import { publicRequest, privateRequest } from '../../Context/CoinexApi';
 import axios from 'axios';
 
 import React, { useEffect, useState } from 'react';
