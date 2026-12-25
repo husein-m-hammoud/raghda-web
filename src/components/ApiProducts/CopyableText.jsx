@@ -14,9 +14,8 @@ const CopyableText = ({ text }) => {
     <div className="flex items-start gap-1 max-w-full">
       <span
         title={text}
-        className="break-all line-clamp-3"
-        dangerouslySetInnerHTML={{ __html: text.replace(/\n/g, '<br/>') }}
-      ></span>
+        className="break-all line-clamp-3 whitespace-pre-line"
+      >{text}</span>
       <button onClick={copyToClipboard} className="shrink-0 mt-0.5">
         {isCopied ? <FaRegCheckCircle /> : <FaRegCopy />}
       </button>
